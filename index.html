@@ -1,0 +1,208 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:#0d1b2a}
+header{background:#0a1628;border-bottom:0.5px solid #1e3a5f;padding:1rem 1.25rem;display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;font-weight:500;color:#F5C400;letter-spacing:0.5px}
+.toolbar{display:flex;gap:8px;padding:1rem 1.25rem;flex-wrap:wrap;align-items:center;background:#0f2035;border-bottom:0.5px solid #1e3a5f}
+.toolbar input{flex:1;min-width:160px;font-size:14px;padding:7px 12px;border:0.5px solid #1e3a5f;border-radius:var(--border-radius-md);background:#0a1628;color:#e8f0fe}
+.toolbar input::placeholder{color:#4a6fa5}
+.toolbar select{font-size:14px;padding:7px 10px;border:0.5px solid #1e3a5f;border-radius:var(--border-radius-md);background:#0a1628;color:#e8f0fe}
+.ai-bar{display:flex;gap:8px;padding:1rem 1.25rem;align-items:center;flex-wrap:wrap;background:#091523;border-bottom:0.5px solid #1e3a5f}
+.ai-label{font-size:13px;color:#7aa3cc;white-space:nowrap}
+.ai-bar select{font-size:14px;padding:7px 10px;border:0.5px solid #1e3a5f;border-radius:var(--border-radius-md);background:#0a1628;color:#e8f0fe}
+.ai-bar button{font-size:13px;padding:7px 14px;border:0.5px solid #F5C400;border-radius:var(--border-radius-md);background:transparent;color:#F5C400;cursor:pointer;font-weight:500}
+.ai-bar button:hover{background:#1a2f4a}
+#recommendation{font-size:14px;color:#a0bcd8;flex:1;min-width:200px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;padding:1.25rem;background:#0d1b2a}
+.card{background:#0f2035;border:0.5px solid #1e3a5f;border-radius:var(--border-radius-lg);overflow:hidden;display:flex;flex-direction:column}
+.card.hidden{display:none}
+.img-wrap{width:100%;height:120px;overflow:hidden;background:#091523;position:relative}
+.img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.3s}
+.card:hover .img-wrap img{transform:scale(1.05)}
+.img-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:13px;color:#4a6fa5}
+.card-body{padding:0.75rem}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card-top h3{font-size:14px;font-weight:500;color:#ffffff}
+.fav-btn{background:none;border:none;font-size:16px;cursor:pointer;padding:2px 4px;line-height:1;color:#4a6fa5}
+.fav-btn.active{color:#F5C400}
+.cat-badge{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);margin-bottom:8px;display:inline-block}
+.cat-survival{background:#0a2a1e;color:#5DCAA5}
+.cat-shooter{background:#0a1a30;color:#7ab4e8}
+.cat-moba{background:#1a1040;color:#AFA9EC}
+.cat-accion{background:#2a1800;color:#EF9F27}
+.cat-deportes{background:#0f2010;color:#97C459}
+.review-area{width:100%;font-size:13px;padding:6px 8px;border:0.5px solid #1e3a5f;border-radius:var(--border-radius-md);background:#091523;color:#e8f0fe;resize:vertical;min-height:56px;font-family:var(--font-sans);margin-bottom:6px}
+.review-area::placeholder{color:#4a6fa5}
+.save-btn{font-size:12px;padding:5px 10px;border:0.5px solid #1e3a5f;border-radius:var(--border-radius-md);background:#0a1628;color:#a0bcd8;cursor:pointer;width:100%}
+.save-btn:hover{background:#1a2f4a}
+.reviews-list{margin-top:8px}
+.review-item{font-size:12px;color:#7aa3cc;padding:4px 0;border-top:0.5px solid #1e3a5f}
+.stars{display:flex;gap:2px;margin-bottom:6px}
+.star{font-size:16px;cursor:pointer;color:#1e3a5f}
+.star.active{color:#F5C400}
+.ai-loading{font-style:italic;color:#4a6fa5;font-size:13px}
+</style>
+
+<svg id="favicon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="0" height="0" style="position:absolute">
+  <rect width="32" height="32" rx="6" fill="#0a1628"/>
+  <ellipse cx="16" cy="17" rx="13" ry="9" fill="#1a3a5c"/>
+  <rect x="6" y="13" width="4" height="1.5" rx="0.75" fill="#F5C400"/>
+  <rect x="7.25" y="11.75" width="1.5" height="4" rx="0.75" fill="#F5C400"/>
+  <circle cx="22" cy="12.5" r="1.2" fill="#5DCAA5"/>
+  <circle cx="24.5" cy="14.5" r="1.2" fill="#e05c5c"/>
+  <circle cx="22" cy="16.5" r="1.2" fill="#7ab4e8"/>
+  <circle cx="19.5" cy="14.5" r="1.2" fill="#F5C400"/>
+  <ellipse cx="9" cy="21" rx="3.5" ry="2.5" fill="#0f2035"/>
+  <ellipse cx="23" cy="21" rx="3.5" ry="2.5" fill="#0f2035"/>
+  <rect x="13.5" y="15.5" width="2" height="1" rx="0.5" fill="#2a5080"/>
+  <rect x="16.5" y="15.5" width="2" height="1" rx="0.5" fill="#2a5080"/>
+</svg>
+
+<header>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" style="flex-shrink:0">
+    <rect width="32" height="32" rx="6" fill="#0a1628"/>
+    <ellipse cx="16" cy="17" rx="13" ry="9" fill="#1a3a5c"/>
+    <rect x="6" y="13" width="4" height="1.5" rx="0.75" fill="#F5C400"/>
+    <rect x="7.25" y="11.75" width="1.5" height="4" rx="0.75" fill="#F5C400"/>
+    <circle cx="22" cy="12.5" r="1.2" fill="#5DCAA5"/>
+    <circle cx="24.5" cy="14.5" r="1.2" fill="#e05c5c"/>
+    <circle cx="22" cy="16.5" r="1.2" fill="#7ab4e8"/>
+    <circle cx="19.5" cy="14.5" r="1.2" fill="#F5C400"/>
+    <ellipse cx="9" cy="21" rx="3.5" ry="2.5" fill="#0f2035"/>
+    <ellipse cx="23" cy="21" rx="3.5" ry="2.5" fill="#0f2035"/>
+    <rect x="13.5" y="15.5" width="2" height="1" rx="0.5" fill="#2a5080"/>
+    <rect x="16.5" y="15.5" width="2" height="1" rx="0.5" fill="#2a5080"/>
+  </svg>
+  <h1>Mundo Gamer PRO</h1>
+</header>
+
+<div class="toolbar">
+  <input type="text" id="search" placeholder="Buscar juego..." oninput="filterGames()">
+  <select id="catFilter" onchange="filterGames()">
+    <option value="all">Todas las categorías</option>
+    <option value="survival">Supervivencia</option>
+    <option value="shooter">Shooter</option>
+    <option value="moba">MOBA</option>
+    <option value="accion">Acción</option>
+    <option value="deportes">Deportes</option>
+  </select>
+</div>
+
+<div class="ai-bar">
+  <span class="ai-label">Recomendador IA:</span>
+  <select id="aiCategory">
+    <option value="survival">Supervivencia</option>
+    <option value="shooter">Shooter</option>
+    <option value="moba">MOBA</option>
+    <option value="accion">Acción</option>
+    <option value="deportes">Deportes</option>
+  </select>
+  <button onclick="recommendGame()">Recomendar ↗</button>
+  <div id="recommendation"></div>
+</div>
+
+<div class="cards" id="cardsGrid"></div>
+
+<script>
+const svgData=document.getElementById("favicon-svg").outerHTML;
+const blob=new Blob([svgData],{type:"image/svg+xml"});
+const faviconUrl=URL.createObjectURL(blob);
+let link=document.querySelector("link[rel~='icon']");
+if(!link){link=document.createElement("link");link.rel="icon";document.head.appendChild(link);}
+link.type="image/svg+xml";
+link.href=faviconUrl;
+
+const games=[
+  {id:"ark",title:"ARK: Survival Evolved",cat:"survival",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/346110/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/346110/capsule_616x353.jpg"]},
+  {id:"isle",title:"The Isle",cat:"survival",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/376210/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/376210/capsule_616x353.jpg"]},
+  {id:"r6",title:"Rainbow Six Siege",cat:"shooter",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/capsule_616x353.jpg"]},
+  {id:"valorant",title:"Valorant",cat:"shooter",imgs:["https://th.bing.com/th/id/OIP.CKsWPSFQyO3Rx8YFMXqcUgHaEK?w=343&h=180&c=7&r=0&o=7&dpr=1.6&pid=1.7&rm=3"]},
+  {id:"csgo",title:"CS2 (CS:GO)",cat:"shooter",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/capsule_616x353.jpg"]},
+  {id:"apex",title:"Apex Legends",cat:"shooter",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/capsule_616x353.jpg"]},
+  {id:"fortnite",title:"Fortnite",cat:"shooter",imgs:["https://cdn2.unrealengine.com/social-image-chapter4-s3-3840x2160-d35912cc25ad.jpg","https://cdn.cloudflare.steamstatic.com/steam/apps/1665460/header.jpg"]},
+  {id:"lol",title:"League of Legends",cat:"moba",imgs:["https://img.redbull.com/images/c_fill,w_1200,h_630,g_auto,f_auto,q_auto/redbullcom/2022/8/1/ksfga6rlx2ugfhjd9vnk/league-of-legends"]},
+  {id:"gta",title:"GTA V",cat:"accion",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/capsule_616x353.jpg"]},
+  {id:"fifa",title:"EA Sports FC 24",cat:"deportes",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/2195250/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2195250/capsule_616x353.jpg"]},
+  {id:"pes",title:"eFootball (PES)",cat:"deportes",imgs:["https://cdn.cloudflare.steamstatic.com/steam/apps/1665460/header.jpg","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/capsule_616x353.jpg"]},
+];
+
+const catNames={survival:"Supervivencia",shooter:"Shooter",moba:"MOBA",accion:"Acción",deportes:"Deportes"};
+let favs={},reviews={},ratings={};
+try{favs=JSON.parse(localStorage.getItem("gamer_favs")||"{}")}catch(e){}
+try{reviews=JSON.parse(localStorage.getItem("gamer_reviews")||"{}")}catch(e){}
+try{ratings=JSON.parse(localStorage.getItem("gamer_ratings")||"{}")}catch(e){}
+
+function saveData(){
+  try{localStorage.setItem("gamer_favs",JSON.stringify(favs));localStorage.setItem("gamer_reviews",JSON.stringify(reviews));localStorage.setItem("gamer_ratings",JSON.stringify(ratings));}catch(e){}
+}
+
+function tryNextImg(imgEl,imgs,idx,title){
+  if(idx>=imgs.length){imgEl.style.display="none";const fb=imgEl.nextElementSibling;if(fb)fb.style.display="flex";return;}
+  imgEl.onerror=()=>tryNextImg(imgEl,imgs,idx+1,title);
+  imgEl.src=imgs[idx];
+}
+
+function renderCards(){
+  const grid=document.getElementById("cardsGrid");
+  grid.innerHTML="";
+  games.forEach(g=>{
+    const isFav=!!favs[g.id];
+    const gameReviews=reviews[g.id]||[];
+    const rating=ratings[g.id]||0;
+    const card=document.createElement("div");
+    card.className="card";
+    card.dataset.cat=g.cat;
+    card.dataset.title=g.title.toLowerCase();
+    card.innerHTML=`
+      <div class="img-wrap">
+        <img alt="${g.title}" src="${g.imgs[0]}">
+        <div class="img-fallback">${g.title}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h3>${g.title}</h3>
+          <button class="fav-btn${isFav?" active":""}" onclick="toggleFav('${g.id}',this)">${isFav?"★":"☆"}</button>
+        </div>
+        <span class="cat-badge cat-${g.cat}">${catNames[g.cat]}</span>
+        <div class="stars" id="stars-${g.id}">${[1,2,3,4,5].map(n=>`<span class="star${rating>=n?" active":""}" onclick="setRating('${g.id}',${n})">★</span>`).join("")}</div>
+        <textarea class="review-area" id="rev-${g.id}" placeholder="Escribe tu reseña..."></textarea>
+        <button class="save-btn" onclick="saveReview('${g.id}')">Guardar reseña</button>
+        <div class="reviews-list" id="revlist-${g.id}">
+          ${gameReviews.map(r=>`<div class="review-item">${r}</div>`).join("")}
+        </div>
+      </div>`;
+    const img=card.querySelector("img");
+    img.onerror=()=>tryNextImg(img,g.imgs,1,g.title);
+    grid.appendChild(card);
+  });
+}
+
+function toggleFav(id,btn){favs[id]=!favs[id];btn.textContent=favs[id]?"★":"☆";btn.className="fav-btn"+(favs[id]?" active":"");saveData();}
+function setRating(id,n){ratings[id]=n;document.querySelectorAll(`#stars-${id} .star`).forEach((s,i)=>s.className="star"+(i<n?" active":""));saveData();}
+function saveReview(id){
+  const ta=document.getElementById("rev-"+id);const txt=ta.value.trim();if(!txt)return;
+  if(!reviews[id])reviews[id]=[];reviews[id].unshift(txt);ta.value="";
+  const item=document.createElement("div");item.className="review-item";item.textContent=txt;
+  document.getElementById("revlist-"+id).prepend(item);saveData();
+}
+function filterGames(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const cat=document.getElementById("catFilter").value;
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("hidden",!((cat==="all"||c.dataset.cat===cat)&&(!q||c.dataset.title.includes(q))));
+  });
+}
+async function recommendGame(){
+  const cat=document.getElementById("aiCategory").value;
+  const rec=document.getElementById("recommendation");
+  rec.innerHTML=`<span class="ai-loading">Pensando...</span>`;
+  const catGames=games.filter(g=>g.cat===cat).map(g=>g.title).join(", ");
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:200,messages:[{role:"user",content:`Tengo estos juegos de tipo ${catNames[cat]}: ${catGames}. Recomiéndame cuál jugar y por qué en 2 oraciones cortas. Solo el nombre y la razón.`}]})});
+    const data=await res.json();
+    rec.textContent=data.content?.map(b=>b.text||"").join("")||"Sin respuesta";
+  }catch(e){rec.textContent="Error al conectar con la IA.";}
+}
+renderCards();
+</script>
